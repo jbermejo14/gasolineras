@@ -6,17 +6,24 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { SITE_NAME, SECTION_NAME } from '@/lib/site';
 import { Sun, Moon, RefreshCw, Layers, Navigation } from 'lucide-react';
 
-// Longitud de HH:MM
+// Longitud de HH:MM y de DD/MM
 const HEADER_SHORT_TIME_LENGTH = 5;
+const HEADER_SHORT_DAY_LENGTH = 5;
 
 interface HeaderProps {
   fechaMiteco?: string;
 }
 
-/** Abrevia "17/11/2026 10:04:11" a la hora "10:04" para pantallas estrechas. */
-function headerShortDate(fecha: string): string {
-  const time = fecha.split(' ')[1];
-  return time ? time.slice(0, HEADER_SHORT_TIME_LENGTH) : fecha;
+/**
+ * Abrevia "17/11/2026 10:04:11" a día "17/11" y hora "10:04" para pantallas estrechas.
+ * El día es obligatorio: con solo la hora, unos datos de hace días parecen de hoy.
+ */
+function headerShortDate(fecha: string): { day: string; time: string } {
+  const [date = '', time = ''] = fecha.split(' ');
+  return {
+    day: date.slice(0, HEADER_SHORT_DAY_LENGTH),
+    time: time.slice(0, HEADER_SHORT_TIME_LENGTH),
+  };
 }
 
 const THEME_STORAGE_KEY = 'ododex-theme';
@@ -39,6 +46,7 @@ function headerReadTheme(): HeaderTheme {
 export function Header({ fechaMiteco }: HeaderProps) {
   const [theme, setTheme] = useState<HeaderTheme>('dark');
   const [mounted, setMounted] = useState(false);
+  const shortDate = fechaMiteco ? headerShortDate(fechaMiteco) : null;
 
   useEffect(() => {
     setTheme(headerReadTheme());
@@ -81,12 +89,15 @@ export function Header({ fechaMiteco }: HeaderProps) {
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          {fechaMiteco && (
+          {shortDate && (
             <div className="flex items-center gap-2 bg-[var(--bg-card)] border border-[var(--border-color)] px-2.5 sm:px-3 h-10 rounded-full text-xs text-[var(--text-main)] shadow-sm">
               <span className="w-2 h-2 rounded-full bg-[var(--orange-primary)] animate-pulse-glow" />
-              <span className="hidden md:inline text-[var(--text-muted)]">Actualizado a las:</span>
+              <span className="hidden md:inline text-[var(--text-muted)]">Datos del:</span>
               <strong className="font-mono text-[var(--orange-primary)]">
-                <span className="sm:hidden">{headerShortDate(fechaMiteco)}</span>
+                <span className="sm:hidden flex flex-col items-center text-[11px] leading-tight">
+                  <span>{shortDate.day}</span>
+                  <span>{shortDate.time}</span>
+                </span>
                 <span className="hidden sm:inline">{fechaMiteco}</span>
               </strong>
             </div>
