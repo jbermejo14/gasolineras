@@ -6,6 +6,8 @@ import { AdSlot } from '@/components/AdSlot';
 import { InteractiveGasFinder } from '@/components/InteractiveGasFinder';
 import { getBreadcrumbSchema } from '@/lib/seo';
 import { getHistoryIndex } from '@/lib/historico';
+import { BRAND_CONFIG } from '@/lib/brands';
+import { brandPagePath } from '@/lib/brandPage';
 import { TrendingDown, MapPin, Fuel, ShieldCheck } from 'lucide-react';
 
 export default async function HomePage() {
@@ -118,6 +120,23 @@ export default async function HomePage() {
         />
 
         <AdSlot />
+
+        {/* Enlaces a las páginas « cerca de ti » de cada marca */}
+        <div className="rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] p-4 md:p-8 shadow-sm space-y-3">
+          <h2 className="text-xl font-extrabold text-[var(--text-main)]">Buscar por marca</h2>
+          <ul className="flex flex-wrap gap-2">
+            {Object.entries(BRAND_CONFIG).map(([key, brand]) => (
+              <li key={key}>
+                <Link
+                  href={brandPagePath(key)}
+                  className="inline-flex items-center min-h-10 px-3 rounded-lg bg-[var(--bg-input)] border border-[var(--border-color)] text-xs font-bold text-[var(--text-main)] hover:border-[var(--orange-primary)] transition-colors"
+                >
+                  Gasolineras {brand.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         {/* Directorio de Provincias para SEO Indexable */}
         <div className="rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] p-4 md:p-8 shadow-sm space-y-4">

@@ -3,6 +3,7 @@ import { getMitecoData } from '@/lib/mitecoSnapshot';
 import { absoluteUrl } from '@/lib/site';
 import { getHistoryIndex } from '@/lib/historico';
 import { buildHistoricoPath } from '@/lib/historicoPageMeta';
+import { brandSitemapEntries } from '@/lib/brandPage';
 
 export const dynamic = 'force-static';
 
@@ -75,6 +76,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
+  entries.push(...brandSitemapEntries(lastModified));
   entries.push(...sitemapHistoricoEntries());
   return entries;
 }

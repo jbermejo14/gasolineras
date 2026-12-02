@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { getHistoricoStaticParams, renderHistoricoAreaPage } from '@/components/HistoricoAreaPage';
+import { InternalLink } from '@/components/InternalLink';
+import { brandPagePath } from '@/lib/brandPage';
 import { buildHistoricoMetadata } from '@/lib/historicoPageMeta';
 
 export const dynamic = 'force-static';
@@ -20,5 +22,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function HistoricoMarcaPage({ params }: PageProps) {
   const { marca } = await params;
-  return renderHistoricoAreaPage('marca', marca);
+  return (
+    <div className="space-y-6 min-w-0">
+      {renderHistoricoAreaPage('marca', marca)}
+      <InternalLink
+        href={brandPagePath(marca)}
+        className="inline-flex items-center min-h-10 text-sm font-bold text-[var(--orange-primary)] hover:underline"
+      >
+        Gasolineras de esta marca cerca de ti
+      </InternalLink>
+    </div>
+  );
 }

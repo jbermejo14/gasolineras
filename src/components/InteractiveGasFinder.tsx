@@ -3,6 +3,7 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { FuelType, StatsPorCombustible } from '@/lib/miteco';
+import { brandPageInitialBrand } from '@/lib/brandPage';
 import { GasFinderFuelBrand } from '@/components/GasFinderFuelBrand';
 import { GasFinderFilters, GasFinderView } from '@/components/GasFinderFilters';
 import { GasFinderStatsStrip } from '@/components/GasFinderStats';
@@ -35,14 +36,16 @@ interface InteractiveGasFinderProps {
   provinces: Array<{ slug: string; name: string }>;
   // Se mantiene en el contrato aunque hoy no se use.
   statsNacionales: StatsPorCombustible;
+  /** Clave de marca (BRAND_CONFIG) con la que arranca el filtro; sin ella, todas las marcas. */
+  marcaInicial?: string;
 }
 
-export function InteractiveGasFinder({ provinces }: InteractiveGasFinderProps) {
+export function InteractiveGasFinder({ provinces, marcaInicial }: InteractiveGasFinderProps) {
   const { state, retry } = useGasFinderStations();
 
   const [fuel, setFuel] = useState<FuelType>('gasolina95');
   const [selectedProvince, setSelectedProvince] = useState<string>('TODAS');
-  const [selectedBrand, setSelectedBrand] = useState<string>('');
+  const [selectedBrand, setSelectedBrand] = useState<string>(() => brandPageInitialBrand(marcaInicial));
   const [search, setSearch] = useState<string>('');
   const [sortBy, setSortBy] = useState<GasFinderSort>('price_asc');
   const [view, setView] = useState<GasFinderView>('list');

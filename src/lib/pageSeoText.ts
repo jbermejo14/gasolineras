@@ -176,3 +176,35 @@ export function buildStationDescription(station: StationTextInput): string {
     STATION_FILLERS
   );
 }
+
+export interface BrandTextInput {
+  name: string;
+  stations: number;
+  /** Precio medio de la gasolina 95 de la marca, o null si no hay muestras. */
+  avgG95: number | null;
+}
+
+/** Título (sin marca del sitio) de la página « cerca de ti » de una marca. */
+export function buildBrandTitle(name: string): string {
+  return (
+    pickTitle(
+      [`Gasolineras ${name} cerca de ti: precios hoy`, `Gasolineras ${name} cerca de ti`],
+      [`Gasolineras ${name}: precios hoy`, `Gasolineras ${name}`]
+    ) ?? `${name}: gasolineras`
+  );
+}
+
+/** Descripción de la página « cerca de ti » de una marca (120-160 caracteres). */
+export function buildBrandDescription(input: BrandTextInput): string {
+  const { name, stations, avgG95 } = input;
+  const lead = `Encuentra la gasolinera ${name} más cercana: ${pluralStations(stations)} en España.`;
+  const price = avgG95 !== null ? `Precio medio de la gasolina 95: ${formatPrice(avgG95)}.` : null;
+  return fitDescription(
+    [
+      joinSentences(lead, price, 'Compara precios y usa tu ubicación.'),
+      joinSentences(lead, price),
+      joinSentences(`Gasolineras ${name} en España: ${pluralStations(stations)}.`, price),
+    ],
+    AREA_FILLERS
+  );
+}
