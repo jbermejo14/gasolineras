@@ -905,3 +905,42 @@ S1 → S2 → S3.
 - `src/components/RedLinks.tsx` pinta « En Ododex también » (h2 y lista de `texto`) al final de la página de provincia, de la de municipio y de la ficha de gasolinera (esta con la clave de su municipio, `/es/gasolineras/provincia/{provincia}/{municipio}`), antes del último `AdSlot`. No pinta nada si no hay enlaces.
 - `Footer` añade « Otras webs de Ododex » con las `secciones` de la red excluyendo la propia (`BASE_PATH`).
 - Los `href` son de otra sección y se pintan con `<a href={...}>` tal cual: no usan `InternalLink`, `next/link` ni `assetPath`.
+
+## M. Páginas de marca « cerca de ti » (2/12/2026)
+
+### M.1 Objetivo y alcance
+
+Search Console muestra búsquedas como « gasolinera repsol más cercana », « repsol cerca de mí » o « petroprix » que hoy caen en fichas sueltas. Se añade una página por marca de `BRAND_CONFIG` (`src/lib/brands.ts`, hoy 14) con el buscador de la portada filtrado por esa marca y el botón « cerca de mí » ya existente.
+
+No hace: páginas por marca y provincia, datos nuevos, afiliación.
+
+### M.2 Rutas
+
+- `/es/gasolineras/marca/<clave>`, una por clave de `BRAND_CONFIG` (`repsol`, `moeve`, `ballenoil`…). Estática, `dynamicParams = false`.
+- No choca con `/es/gasolineras/historico/marca/<clave>`, que sigue igual; las dos páginas se enlazan entre sí.
+
+### M.3 Módulos
+
+- `src/lib/brandPage.ts` (funciones puras, probadas):
+  ```ts
+  export interface BrandPageStats {
+    clave: string; nombre: string;
+    estaciones: number;                                   // estaciones de la marca en el snapshot actual
+    mediaMarca: Partial<Record<FuelType, number>>;        // precio medio de la marca por combustible (solo con muestras)
+    mediaNacional: Partial<Record<FuelType, number>>;     // de los stats nacionales existentes
+    provinciasTop: Array<{ slug: string; nombre: string; estaciones: number }>; // 10 con más estaciones de la marca
+  }
+  export function brandPageStats(clave: string, estaciones: Estacion[], stats: StatsPorCombustible): BrandPageStats;
+  ```
+  Usa `getStationBrand` / `matchesBrand` (no duplica la detección de marca). Clave desconocida → `Error`.
+- `InteractiveGasFinder`: nueva prop opcional `marcaInicial?: string` que inicializa `selectedBrand`; sin la prop, la portada se comporta igual que hoy. El usuario puede cambiar la marca en el filtro.
+- `src/app/marca/[marca]/page.tsx`: h1 « Gasolineras {Marca} cerca de ti: precios hoy », párrafo con número de estaciones y fecha de los datos, tabla « Precio medio {Marca} vs media nacional » (gasolina 95, diésel y los combustibles con muestras), el buscador con `marcaInicial`, lista de provincias top enlazadas a sus páginas, enlace al histórico de la marca. 1–2 `AdSlot` como el resto. JSON-LD `BreadcrumbList`.
+- SEO (en el módulo de textos de páginas existente): título ≤ 65 « Gasolineras {Marca} cerca de ti: precios hoy | Ododex » (variantes más cortas si no cabe) y descripción 120–160 única con nº de estaciones y precio medio de gasolina 95.
+- Enlaces entrantes: la portada (bloque de marcas existente o nuevo bloque « Buscar por marca ») y la página de histórico de cada marca; `sitemap.ts` añade las páginas de marca.
+
+### M.4 Aceptación
+
+- Pruebas de `brandPageStats` con estaciones de ejemplo (conteo, medias que ignoran precios nulos, top provincias ordenado, clave desconocida).
+- Prueba de que `InteractiveGasFinder` sin `marcaInicial` mantiene el estado inicial actual (marca vacía), si el repo ya prueba componentes; si no, extraer el estado inicial a una función pura y probarla.
+- Pruebas SEO de títulos ≤ 65 y descripciones 120–160 únicas para las 14 marcas.
+- `npm test` y `npx tsc --noEmit -p .` verdes. La compilación completa la hace la sesión principal.
