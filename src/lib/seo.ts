@@ -65,7 +65,7 @@ export function getGasStationSchema(station: {
 }
 
 const DATASET_PRICE_UNIT = '€/l';
-const DATASET_SOURCE_URL = 'https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/';
+const DATASET_SOURCE_URL = 'https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/';
 
 /** Schema.org Dataset de la serie semanal de precios de un área (temporalCoverage = '{primera}/{última}'). */
 export function getDatasetSchema(dataset: {

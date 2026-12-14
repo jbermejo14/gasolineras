@@ -119,9 +119,9 @@ export const FUEL_SHORT_LABELS: Record<FuelType, string> = {
 };
 
 export const MITECO_URL_ESTACIONES =
-  'https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/';
+  'https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/';
 export const MITECO_URL_PROVINCIAS =
-  'https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/Listados/Provincias/';
+  'https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/Listados/Provincias/';
 
 /**
  * Función canónica para generar slugs estables: minúsculas, sin tildes, sin caracteres raros, guiones limpios.

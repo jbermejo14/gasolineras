@@ -19,7 +19,7 @@ import {
 import { MITECO_URL_PROVINCIAS } from '../src/lib/miteco.ts';
 
 const MITECO_URL_HISTORICO_BASE =
-  'https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist';
+  'https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist';
 const MITECO_USER_AGENT = 'GasolinerasSEO/1.0';
 const EXIT_OK = 0;
 const EXIT_FAILURE = 1;
