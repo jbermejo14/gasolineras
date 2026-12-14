@@ -944,3 +944,32 @@ No hace: páginas por marca y provincia, datos nuevos, afiliación.
 - Prueba de que `InteractiveGasFinder` sin `marcaInicial` mantiene el estado inicial actual (marca vacía), si el repo ya prueba componentes; si no, extraer el estado inicial a una función pura y probarla.
 - Pruebas SEO de títulos ≤ 65 y descripciones 120–160 únicas para las 14 marcas.
 - `npm test` y `npx tsc --noEmit -p .` verdes. La compilación completa la hace la sesión principal.
+
+## I. Índice reducido: municipios con pocas gasolineras (2026-12-14)
+
+### I.1 Motivo
+
+2 169 de los 3 257 municipios con gasolinera tienen solo 1 o 2. Su página (`/provincia/{provincia}/{municipio}`) repite la ficha de esa gasolinera con poco más. En un dominio nuevo con decenas de miles de URLs, estas páginas restan calidad al conjunto. Se siguen generando (los usuarios llegan por enlaces internos y el buscador), pero con `noindex, follow` y fuera del sitemap. Las fichas de gasolinera, las provincias y el histórico no cambian.
+
+### I.2 Interfaz (en `src/lib/seo.ts`, junto al resto de reglas SEO)
+
+```ts
+/** Gasolineras mínimas para que la página de un municipio sea indexable. */
+export const MIN_STATIONS_FOR_INDEXED_MUNICIPALITY = 3;
+
+/** true si un municipio con `stationCount` gasolineras debe estar en el índice y en el sitemap. */
+export function isMunicipalityIndexable(stationCount: number): boolean;
+```
+
+### I.3 Integración
+
+- `generateMetadata` de `src/app/provincia/[provincia]/[municipio]/page.tsx` añade `robots: { index: false, follow: true }` cuando `isMunicipalityIndexable(munObj.estaciones.length)` es false. El resto de metadatos (título, descripción, canonical, og) no cambia.
+- `src/app/sitemap.ts` omite esos municipios.
+- `generateStaticParams` no cambia: todas las páginas se siguen generando.
+
+### I.4 Criterios de aceptación
+
+- Prueba de `isMunicipalityIndexable`: 0, 1 y 2 → false; 3 y 50 → true.
+- Prueba de los metadatos de un municipio con 2 gasolineras (`robots.index === false`, `robots.follow === true`) y de uno con 3 (sin `robots` con `index: false`).
+- Prueba del sitemap: no contiene un municipio con 2 gasolineras y sí uno con 3. Si el sitemap no se puede probar sin datos reales, se extrae la selección a una función pura probada aparte.
+- `npm test` pasa entero.
