@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getMitecoData } from '@/lib/mitecoSnapshot';
 import { absoluteUrl } from '@/lib/site';
+import { isMunicipalityIndexable } from '@/lib/seo';
 import { getHistoryIndex } from '@/lib/historico';
 import { buildHistoricoPath } from '@/lib/historicoPageMeta';
 import { brandSitemapEntries } from '@/lib/brandPage';
@@ -59,6 +60,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   for (const mun of data.municipiosMap.values()) {
+    if (!isMunicipalityIndexable(mun.estaciones.length)) continue;
     entries.push({
       url: absoluteUrl(`/provincia/${mun.provinciaSlug}/${mun.municipioSlug}`),
       lastModified,

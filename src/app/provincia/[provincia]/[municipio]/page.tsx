@@ -17,7 +17,7 @@ import { AdSlot } from '@/components/AdSlot';
 import { RedLinks } from '@/components/RedLinks';
 import { municipalityRedKey } from '@/lib/red';
 import { ClientMapWrapper } from '@/components/ClientMapWrapper';
-import { getBreadcrumbSchema } from '@/lib/seo';
+import { getBreadcrumbSchema, municipalityRobotsMetadata } from '@/lib/seo';
 import { Fuel, TrendingDown, MapPin, Building2, Navigation } from 'lucide-react';
 
 export const dynamicParams = false;
@@ -48,7 +48,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
-  return buildMunicipalityMetadata(munObj);
+  return {
+    ...buildMunicipalityMetadata(munObj),
+    ...municipalityRobotsMetadata(munObj.estaciones.length),
+  };
 }
 
 export default async function MunicipioPage({ params }: PageProps) {

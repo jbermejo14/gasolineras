@@ -94,3 +94,18 @@ export function getDatasetSchema(dataset: {
     dateModified: dataset.lastDate,
   };
 }
+
+/** Gasolineras mínimas para que la página de un municipio sea indexable. */
+export const MIN_STATIONS_FOR_INDEXED_MUNICIPALITY = 3;
+
+/** true si un municipio con `stationCount` gasolineras debe estar en el índice y en el sitemap. */
+export function isMunicipalityIndexable(stationCount: number): boolean {
+  return stationCount >= MIN_STATIONS_FOR_INDEXED_MUNICIPALITY;
+}
+
+/** Fragmento `robots` de los metadatos de un municipio: vacío si es indexable, `noindex, follow` si no. */
+export function municipalityRobotsMetadata(
+  stationCount: number,
+): { robots?: { index: false; follow: true } } {
+  return isMunicipalityIndexable(stationCount) ? {} : { robots: { index: false, follow: true } };
+}
